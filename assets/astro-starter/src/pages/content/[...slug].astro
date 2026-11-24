@@ -1,0 +1,68 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('site');
+  return entries
+    .filter((entry) => !entry.data.draft)
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+interface Props { entry: CollectionEntry<'site'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const label = site.modules.find((m) => m.key === entry.data.module)?.label ?? '内容';
+const dateStr = entry.data.date.toISOString().slice(0, 10);
+const articleSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  datePublished: dateStr,
+  description: entry.data.summary,
+  author: { '@type': 'Organization', name: site.contact.name },
+}).replace(/</g, '\\u003c');
+
+const related = (await getCollection('site'))
+  .filter((e) => e.id !== entry.id && !e.data.draft && (e.data.module || 'home') === entry.data.module)
+  .slice(0, 3);
+---
+
+<Base title={`${entry.data.title} · ${site.name}`} description={entry.data.summary || site.hero.lead}>
+  <article class="section">
+    <div class="wrap">
+      <a class="back-link" href="/">← 返回首页</a>
+      <div class="prose">
+        <div class="article-meta">
+          <p class="eyebrow">{label}</p>
+          <h1>{entry.data.title}</h1>
+          {entry.data.summary && <p class="lead">{entry.data.summary}</p>}
+          <p class="meta-line">更新于 {dateStr}</p>
+        </div>
+        <Content />
+        <script type="application/ld+json" set:html={articleSchema} />
+      </div>
+
+      {related.length > 0 && (
+        <aside class="related">
+          <h2>相关内容</h2>
+          <div class="grid">
+            {related.map((r) => (
+              <a class="card" href={`/content/${r.id}/`}>
+                <h3>{r.data.title}</h3>
+                <p>{r.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        </aside>
+      )}
+    </div>
+  </article>
+</Base>
+
+<style is:global>
+  .meta-line { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+  .related { margin-top: 3.5rem; border-top: 1px solid var(--line); padding-top: 2rem; }
+  .related h2 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+</style>

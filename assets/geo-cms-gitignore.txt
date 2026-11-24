@@ -1,7 +1,19 @@
-# geo-cms 运行时产物：忽略 inbox（待合并的原始导出）与临时清单，
-# 保留 config/specs/prompts/build-log/content-index/text-assets
+# geo-cms v2 运行时产物
+# 忽略 inbox（待合并的 ima 导出）与临时报告
+# 保留 config.json、specs/、prompts/、build-log.md、site-plan.md、text-assets.json
 .geo-cms/inbox/
 .geo-cms/sync-manifest.json
 .geo-cms/geo-report.json
 .geo-cms/verify-report.json
 .geo-cms/content-gate.json
+
+# 依赖与构建产物
+node_modules/
+dist/
+.astro/
+.drafts/
+.edgeone/
+.env
+.env.*
+__pycache__/
+*.pyc

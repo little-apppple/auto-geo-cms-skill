@@ -1,39 +1,62 @@
-# 文章落库模板（content-template.md）
+# 内容落库模板
 
-`sync_kb.py` 会把知识库导出的 Markdown 归一化为下方结构后写入 `content/`。
-新增/直接上传文章时，建议直接按此模板撰写，减少合并阶段的补字段工作。
+`sync_kb.py` 会把 ima 导出的 Markdown 归一化为下方结构，写入
+`content/<module>/<slug>.md`。建议在 ima 中直接按同结构撰写。
 
 ```markdown
 ---
-title: 什么是 GEO（生成式引擎优化）
-date: 2026-08-18
-slug: what-is-geo
-tags: [GEO, SEO, AI搜索]
-summary: GEO 是通过结构化内容与可引用表述，提升品牌在 AI 搜索答案中被引用的可能性的优化方法。
-source: kb1
-geoVerified: false          # 经 geo-optimization 处理后置 true
-faq:                        # 可选：结构化问答，用于 FAQPage Schema
-  - question: GEO 和 SEO 有什么区别？
-    answer: SEO 面向传统搜索引擎排名，GEO 面向 AI 生成式答案的引用，更强调内容可被直接引用。
+title: 客户案例：某制造企业产线质检升级
+date: 2026-11-24
+slug: case-quality-inspection
+module: cases
+tags: [案例, 制造业, 质检]
+summary: 该企业通过产线质检方案将单件检测时间从 12 秒降到 5 秒，数据来自 2026 年 9 月客户验收报告。
+source: example-site-kb
+geoVerified: false
 ---
 
-正文首段即给出核心结论（结论前置），让 AI 抓取时直接获得可引用答案。
+该企业需要在不改变产线节拍的前提下提升质检覆盖率。2026 年 9 月验收报告显示，单件检测时间由 12 秒降至 5 秒，漏检率下降 38%。
 
-## 小节标题
-展开说明，使用清晰的小标题与列表，便于 AI 提取要点。
+## 原始需求
 
-> 避免「联系我们了解更多」式死胡同；关键句应自包含、可独立引用。
+（写清客户行业、班次、原有流程与约束条件。）
+
+## 实施方案
+
+（写清交付内容、上线周期与协作方式。）
+
+## 可量化结果
+
+（数字必须带出处与时间点，不能编造。）
 ```
 
-frontmatter 字段说明：
+## 字段说明
 
 | 字段 | 必填 | 说明 |
 |------|------|------|
-| title | ✅ | 文章标题 |
-| date | ✅ | 发布/导出日期（YYYY-MM-DD） |
-| slug | ✅ | 稳定唯一标识，用于去重与 URL |
-| tags | ⬜ | 标签数组 |
-| summary | ⬜ | 一句话可引用摘要（结论前置） |
-| source | ⬜ | 来源 KB id |
-| geoVerified | ⬜ | 是否已完成 GEO 优化（默认 false） |
-| faq | ⬜ | 结构化问答对，用于 FAQPage Schema |
+| title | 是 | 条目标题 |
+| date | 是 | 发布日期，YYYY-MM-DD |
+| slug | 是 | 稳定唯一标识，文件名同名 |
+| module | 是 | 模块 key，例如 cases、faq、contact |
+| tags | 否 | 标签数组 |
+| summary | 否 | 一句话结论，结论前置 |
+| source | 否 | 来源 KB id，由同步脚本写入 |
+| geoVerified | 否 | 是否已完成规则优化，默认 false |
+
+## 问答模块写法
+
+```markdown
+---
+title: 实施周期通常多久
+date: 2026-11-24
+slug: faq-timeline
+module: faq
+summary: 标准项目周期为 4 到 6 周，具体取决于现有系统接口开放程度。
+---
+
+问题：实施周期通常多久？
+
+答案：标准项目周期为 4 到 6 周。若现有系统接口已开放，最快 3 周可完成首轮上线。
+
+依据：2026 年前 20 个项目的交付记录。
+```

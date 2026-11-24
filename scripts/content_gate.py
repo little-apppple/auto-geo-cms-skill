@@ -19,7 +19,7 @@ Usage:
 
   # stage a draft into the KB inbox (the ONLY sanctioned way to add text)
   python scripts/content_gate.py --config .geo-cms/config.json \
-      --stage drafts/geo-intro.md --kb kb1 --slug what-is-geo
+      --stage drafts/geo-intro.md --kb kb1 --module faq --slug what-is-geo
 
   # adopt an existing content file into the KB so it stops being drift
   python scripts/content_gate.py --config .geo-cms/config.json \
@@ -110,6 +110,8 @@ def stage(args, cfg, repo_root):
     if args.kb not in kbs:
         sys.exit(f"[gate] unknown KB id '{args.kb}'. declared: {list(kbs) or 'none'}")
     inbox = os.path.join(repo_root, kbs[args.kb].get("inbox", f".geo-cms/inbox/{args.kb}"))
+    if args.module:
+        inbox = os.path.join(inbox, args.module)
     if not os.path.isfile(args.stage):
         sys.exit(f"[gate] draft not found: {args.stage}")
 
@@ -121,6 +123,8 @@ def stage(args, cfg, repo_root):
         fm["title"] = m.group(1).strip() if m else slug
     fm.setdefault("date", str(date.today()))
     fm["slug"] = slug
+    if args.module:
+        fm["module"] = args.module
     fm["source"] = args.kb
     fm["provenance"] = "kb-roundtrip"
     fm["stagedAt"] = str(date.today())
@@ -147,6 +151,8 @@ def adopt(args, cfg, repo_root):
     if not os.path.isfile(src):
         sys.exit(f"[gate] file not found: {src}")
     inbox = os.path.join(repo_root, kbs[args.kb].get("inbox", f".geo-cms/inbox/{args.kb}"))
+    if args.module:
+        inbox = os.path.join(inbox, args.module)
     os.makedirs(inbox, exist_ok=True)
     slug = re.sub(r"\.md$", "", os.path.basename(src))
     target = os.path.join(inbox, slug + ".md")
@@ -154,6 +160,8 @@ def adopt(args, cfg, repo_root):
     fm, body = parse_frontmatter(text)
     fm.setdefault("date", str(date.today()))
     fm["slug"] = slug
+    if args.module:
+        fm["module"] = args.module
     fm["source"] = args.kb
     fm["provenance"] = "adopted"
     with open(target, "w", encoding="utf-8") as f:
@@ -255,6 +263,7 @@ def main():
     ap.add_argument("--stage", help="draft file to persist into the KB inbox")
     ap.add_argument("--adopt", help="existing content file to pull back into the KB")
     ap.add_argument("--kb", help="KB id for --stage / --adopt")
+    ap.add_argument("--module", help="module folder name inside the KB inbox")
     ap.add_argument("--slug")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()

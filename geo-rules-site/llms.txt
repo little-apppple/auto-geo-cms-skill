@@ -1,0 +1,14 @@
+# geo-cms GEO 规则订阅源
+
+> 本站点维护 geo-cms v2 订阅的 GEO 技术优化规则，技能只负责缓存与应用，不自行设定规则口径。
+
+## 关键页面
+
+- [规则订阅源](/feed.json): 机器可读 JSON 规则列表，含版本、标签、优先级与来源
+- [规则说明页](/index.html): 人类可读的规则清单与订阅方法
+
+## 使用约定
+
+- 订阅地址填入站点配置 specs.feedUrl
+- 同步命令 python scripts/fetch_geo_specs.py --subscribe <feed-url>
+- 同步结果落在 .geo-cms/specs/manifest.json 与 subscription.json

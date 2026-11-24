@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "1.0",
+  "feedId": "geo-cms-rules",
+  "name": "geo-cms GEO 规则订阅源",
+  "version": "2026.11.24",
+  "updatedAt": "2026-11-24",
+  "source": "/index.html",
+  "description": "供 geo-cms v2 技能订阅的机器可读规则源。规则由本站点维护，技能只负责缓存与应用。",
+  "rules": [
+    {
+      "tag": "GEO-BOT-01",
+      "title": "robots.txt 允许主流 AI 爬虫",
+      "detail": "在 robots.txt 中 Allow GPTBot、ClaudeBot、PerplexityBot、Baiduspider、Bytespider、Applebot，并保留 sitemap 声明。",
+      "priority": "P0",
+      "module": "robots",
+      "source": "https://developers.google.com/search/docs/advanced/robots/intro",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-BOT-02",
+      "title": "正文必须是纯静态可达文本",
+      "detail": "页面正文需在无 JavaScript 执行的抓取条件下可见，产物不得依赖服务端运行时。",
+      "priority": "P0",
+      "module": "robots",
+      "source": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-LLMS-01",
+      "title": "根目录提供 llms.txt",
+      "detail": "llms.txt 包含站点一句话定位与关键页面索引，每条链接配一句可独立引用的说明。",
+      "priority": "P0",
+      "module": "llms",
+      "source": "https://llmstxt.org/",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-LLMS-02",
+      "title": "llms.txt 从内容索引生成",
+      "detail": "页面清单应由内容集合自动生成，避免手工维护导致与线上页面脱节。",
+      "priority": "P1",
+      "module": "llms",
+      "source": "https://llmstxt.org/",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "SCHM-ORG-01",
+      "title": "全站注入 Organization 结构化数据",
+      "detail": "在公共布局注入 JSON-LD，包含名称、网址、电话、邮箱与地址，字段与联系我们模块一致。",
+      "priority": "P0",
+      "module": "schema",
+      "source": "https://schema.org/Organization",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "SCHM-ART-01",
+      "title": "内容页注入 Article 结构化数据",
+      "detail": "每篇内容页带 headline、datePublished、description 与发布方，字段取自同一条落库内容。",
+      "priority": "P0",
+      "module": "schema",
+      "source": "https://schema.org/Article",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "SCHM-FAQ-01",
+      "title": "FAQ 页面使用 FAQPage 结构化数据",
+      "detail": "问答模块页面注入 FAQPage，问题数量与正文可见问答数量一致。",
+      "priority": "P0",
+      "module": "schema",
+      "source": "https://schema.org/FAQPage",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-FAQ-01",
+      "title": "答案首句即结论",
+      "detail": "每个问答先用一句话给出结论，再补充说明、条件与依据，避免结尾才出现答案。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/faqpage",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-FAQ-02",
+      "title": "FAQ 首屏可见且不折叠",
+      "detail": "核心问答在首屏可读，不依赖点击展开，便于抓取与引用。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-CITE-01",
+      "title": "关键段落可独立引用",
+      "detail": "重要结论 self-contained，不依赖「联系我们了解详情」式指代，数字标注时间与出处。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-CITE-02",
+      "title": "模块内容口径统一",
+      "detail": "同一事实在首页、关于我们、案例中的表述保持一致，以知识库中该模块源文件为唯一真相。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-LOCAL-01",
+      "title": "NAP 信息全页可见",
+      "detail": "名称、地址、电话在页脚全站可见，且与结构化数据及知识库联系我们模块完全相同。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/appearance/structured-data/local-business",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-META-01",
+      "title": "Meta description 写成答案句",
+      "detail": "描述首句直接回答页面核心问题，长度控制在可被摘要完整展示的范围。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/appearance/snippet",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-MULTI-01",
+      "title": "图片 alt 描述具体信息",
+      "detail": "所有内容图片写描述性 alt，装饰图使用空 alt，不得堆砌关键词。",
+      "priority": "P1",
+      "module": "content",
+      "source": "https://developers.google.com/search/docs/appearance/google-images",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-TECH-01",
+      "title": "生成 sitemap.xml 并在 robots.txt 引用",
+      "detail": "站点地图由内容集合生成，覆盖本次更新涉及的页面，避免手工漏项。",
+      "priority": "P0",
+      "module": "technical",
+      "source": "https://developers.google.com/search/docs/advanced/sitemaps/build-sitemap",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-TECH-02",
+      "title": "全站 HTTPS 且无混合内容",
+      "detail": "页面内资源一律使用 https，部署后核对证书与重定向链路。",
+      "priority": "P1",
+      "module": "technical",
+      "source": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "updated": "2026-11-24"
+    },
+    {
+      "tag": "GEO-TECH-03",
+      "title": "关注核心网页指标",
+      "detail": "控制首屏图片体积与布局偏移，保持 LCP、CLS、INP 在良好区间。",
+      "priority": "P2",
+      "module": "technical",
+      "source": "https://web.dev/vitals/",
+      "updated": "2026-11-24"
+    }
+  ]
+}

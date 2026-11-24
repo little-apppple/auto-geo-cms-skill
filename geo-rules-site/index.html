@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>geo-cms GEO 规则订阅源</title>
+  <meta name="description" content="供 geo-cms v2 技能订阅的 GEO 规则站点。提供机器可读规则源、版本记录与应用说明。">
+  <style>
+    :root { --bg:#f7f5f2; --card:#fdfcf9; --ink:#23222a; --muted:#55535c; --accent:#0f766e; --line:#ddd9d2; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); line-height:1.7; font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+    header,nav,main,footer { max-width:960px; margin:0 auto; padding-left:1.25rem; padding-right:1.25rem; }
+    header { padding-top:3rem; padding-bottom:1.5rem; }
+    h1,h2,h3 { font-family:Georgia,"Songti SC","SimSun",serif; line-height:1.3; }
+    h1 { font-size:clamp(2rem,5vw,3rem); margin:0 0 .75rem; }
+    .lead { color:var(--muted); font-size:1.1rem; max-width:44rem; }
+    .meta { color:var(--muted); font-size:.92rem; }
+    code { background:#eeeae3; padding:.1rem .35rem; border-radius:3px; font-size:.9em; }
+    pre { background:#eeeae3; padding:1rem; border-radius:6px; overflow:auto; }
+    .tag { display:inline-block; font-size:.78rem; color:var(--accent); border:1px solid var(--accent); border-radius:3px; padding:.05rem .45rem; margin-right:.5rem; }
+    .p0 { color:#9a3412; border-color:#9a3412; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1.25rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1.1rem 1.2rem; }
+    .card h3 { margin:.25rem 0 .5rem; font-size:1.1rem; }
+    .card p { margin:.35rem 0; color:var(--muted); }
+    a { color:var(--accent); }
+    section { padding-top:1.5rem; }
+    footer { border-top:1px solid var(--line); margin-top:3rem; padding-top:1.5rem; padding-bottom:3rem; color:var(--muted); font-size:.92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="meta">geo-cms v2 · 规则订阅站点</p>
+    <h1>GEO 规则订阅源</h1>
+    <p class="lead">本站点维护 GEO 技术优化规则。geo-cms 技能订阅机器可读规则源，把规则缓存进本地规范库，再按规则优化官网。规则口径由本站点负责，技能只做同步与应用。</p>
+    <p class="meta">当前版本：2026.11.24 · 更新日期：2026-11-24 · 规则条数：17</p>
+    <p><a href="feed.json">查看机器可读规则源 feed.json</a> · <a href="llms.txt">查看 llms.txt</a></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>订阅方式</h2>
+      <p>在站点配置的 <code>specs.feedUrl</code> 填入本页 feed.json 的完整地址。技能每次更新会先同步订阅源，再执行优化。</p>
+      <pre>python scripts/fetch_geo_specs.py --subscribe https://你的域名/feed.json --specs-dir .geo-cms/specs</pre>
+      <p>同步结果写入 <code>.geo-cms/specs/manifest.json</code> 与 <code>subscription.json</code>，并记录订阅源版本，便于回溯本轮优化依据。</p>
+    </section>
+
+    <section>
+      <h2>规则清单</h2>
+      <p class="meta">P0 为上线前必须项，P1 为强烈建议项，P2 为可选项。</p>
+      <div class="grid">
+        <article class="card"><span class="tag">GEO-BOT-01</span><span class="tag p0">P0</span><h3>robots.txt 允许主流 AI 爬虫</h3><p>Allow GPTBot、ClaudeBot、PerplexityBot、Baiduspider、Bytespider、Applebot，并保留 sitemap 声明。</p></article>
+        <article class="card"><span class="tag">GEO-BOT-02</span><span class="tag p0">P0</span><h3>正文纯静态可达</h3><p>无 JavaScript 执行时正文仍可见，产物不依赖服务端运行时。</p></article>
+        <article class="card"><span class="tag">GEO-LLMS-01</span><span class="tag p0">P0</span><h3>根目录提供 llms.txt</h3><p>包含站点定位与关键页面索引，每条链接配一句可独立引用说明。</p></article>
+        <article class="card"><span class="tag">GEO-LLMS-02</span><span class="tag">P1</span><h3>llms.txt 自动生成</h3><p>页面清单从内容集合派生，避免手工维护与线上脱节。</p></article>
+        <article class="card"><span class="tag">SCHM-ORG-01</span><span class="tag p0">P0</span><h3>Organization 结构化数据</h3><p>公共布局注入名称、网址、电话、邮箱与地址，与联系我们模块一致。</p></article>
+        <article class="card"><span class="tag">SCHM-ART-01</span><span class="tag p0">P0</span><h3>Article 结构化数据</h3><p>内容页带 headline、datePublished、description 与发布方。</p></article>
+        <article class="card"><span class="tag">SCHM-FAQ-01</span><span class="tag p0">P0</span><h3>FAQPage 结构化数据</h3><p>问答模块注入 FAQPage，问题数与正文可见问答一致。</p></article>
+        <article class="card"><span class="tag">GEO-FAQ-01</span><span class="tag">P1</span><h3>答案首句即结论</h3><p>先一句话回答，再补充条件与依据。</p></article>
+        <article class="card"><span class="tag">GEO-FAQ-02</span><span class="tag">P1</span><h3>FAQ 首屏可见</h3><p>核心问答不折叠，抓取与引用都更直接。</p></article>
+        <article class="card"><span class="tag">GEO-CITE-01</span><span class="tag">P1</span><h3>段落可独立引用</h3><p>不写「联系我们了解详情」式指代，数字标明时间与出处。</p></article>
+        <article class="card"><span class="tag">GEO-CITE-02</span><span class="tag">P1</span><h3>跨模块口径统一</h3><p>同一事实以知识库对应模块源文件为唯一真相。</p></article>
+        <article class="card"><span class="tag">GEO-LOCAL-01</span><span class="tag">P1</span><h3>NAP 全页可见</h3><p>名称、地址、电话在页脚全站一致展示。</p></article>
+        <article class="card"><span class="tag">GEO-META-01</span><span class="tag">P1</span><h3>Meta 写成答案句</h3><p>描述首句回答页面核心问题。</p></article>
+        <article class="card"><span class="tag">GEO-MULTI-01</span><span class="tag">P1</span><h3>图片 alt 描述具体</h3><p>内容图写描述性 alt，装饰图使用空 alt。</p></article>
+        <article class="card"><span class="tag">GEO-TECH-01</span><span class="tag p0">P0</span><h3>sitemap.xml 生成与引用</h3><p>从内容集合生成站点地图，并在 robots.txt 声明。</p></article>
+        <article class="card"><span class="tag">GEO-TECH-02</span><span class="tag">P1</span><h3>全站 HTTPS</h3><p>资源一律使用 https，部署后核对证书与重定向。</p></article>
+        <article class="card"><span class="tag">GEO-TECH-03</span><span class="tag">P2</span><h3>核心网页指标</h3><p>控制首屏体积与布局偏移，保持 LCP、CLS、INP 良好。</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>订阅源仅提供规则口径。具体落地由 geo-cms 技能按站点配置执行，规则更新会体现在 feed.json 的 version 字段。</p>
+  </footer>
+</body>
+</html>

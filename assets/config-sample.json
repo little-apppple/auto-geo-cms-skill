@@ -1,56 +1,72 @@
 {
+  "version": "2.0",
   "site": {
-    "name": "示例官网",
-    "ssg": "next-static",
+    "name": "示例科技官网",
+    "ssg": "astro",
     "contentDir": "content",
     "buildCmd": "npm run build",
-    "outputDir": "out",
+    "outputDir": "dist",
     "staticExport": true,
+    "siteUrl": "https://example.com",
+    "modules": [
+      {"key": "home", "label": "首页"},
+      {"key": "products", "label": "产品服务"},
+      {"key": "cases", "label": "案例"},
+      {"key": "credentials", "label": "资质"},
+      {"key": "faq", "label": "问答"},
+      {"key": "about", "label": "关于我们"},
+      {"key": "contact", "label": "联系我们"},
+      {"key": "insights", "label": "新闻洞察"}
+    ],
     "template": {
-      "source": "htmlrev",
-      "name": "所选模板名",
-      "url": "https://htmlrev.com/模板地址",
-      "selectedAt": "2026-10-21"
+      "source": "geo-cms-builtin-astro",
+      "name": "geo-cms Astro starter",
+      "url": "local://assets/astro-starter",
+      "selectedAt": "2026-11-24"
     }
   },
   "git": {
-    "repo": "git@github.com:org/site.git",
+    "provider": "github",
+    "repo": "https://github.com/org/example-site.git",
     "localPath": ".",
     "branch": "main"
   },
   "knowledgeBases": [
     {
-      "id": "kb1",
-      "type": "tencent-docs",
-      "name": "产品知识库",
-      "inbox": ".geo-cms/inbox/kb1",
-      "format": "md"
-    },
-    {
-      "id": "kb2",
-      "type": "feishu",
-      "name": "帮助文档库",
-      "inbox": ".geo-cms/inbox/kb2",
-      "format": "md"
+      "id": "example-site-kb",
+      "type": "ima",
+      "name": "示例科技官网",
+      "inbox": ".geo-cms/inbox/example-site-kb",
+      "format": "md",
+      "modules": ["home", "products", "cases", "credentials", "faq", "about", "contact", "insights"]
     }
   ],
   "deployment": {
     "type": "edgeone-pages",
-    "project": "my-official-site",
-    "distDir": "out"
+    "provider": "edgeone-makers",
+    "project": "example-site",
+    "distDir": "dist"
   },
   "capabilities": {
-    "kb-export":     {"resolved": "tencent-docs", "mode": "connector"},
-    "geo-optimize":  {"resolved": "geo-zh",       "mode": "skill"},
-    "deploy":        {"resolved": "edgeone-pages","mode": "connector"},
-    "browser-verify":{"resolved": "agent-browser","mode": "skill"}
+    "github": {"resolved": "github", "mode": "connector", "checkedAt": "2026-11-24"},
+    "kb-export": {"resolved": "ima", "mode": "connector", "checkedAt": "2026-11-24"},
+    "geo-optimize": {"resolved": "geo-rules-feed", "mode": "subscription", "checkedAt": "2026-11-24"},
+    "deploy": {"resolved": "edgeone-makers", "mode": "connector", "checkedAt": "2026-11-24"},
+    "browser-verify": {"resolved": "workbuddy-browser", "mode": "skill", "checkedAt": "2026-11-24"}
   },
   "specs": {
     "dir": ".geo-cms/specs",
+    "feedUrl": "https://rules.example.com/feed.json",
     "lastUpdated": null
   },
   "contentGate": {
     "mode": "strict",
     "textAssets": ".geo-cms/text-assets.json"
+  },
+  "automation": {
+    "enabled": false,
+    "schedule": null,
+    "taskId": null,
+    "lastGuidedAt": null
   }
 }

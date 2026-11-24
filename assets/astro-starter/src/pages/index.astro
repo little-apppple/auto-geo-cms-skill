@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+
+const entries = (await getCollection('site'))
+  .filter((entry) => !entry.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const byModule = (key: string) => entries.filter((e) => (e.data.module || 'home') === key);
+const products = byModule('products').filter((e) => e.data.slug !== 'team');
+const team = byModule('products').filter((e) => e.data.slug === 'team');
+const cases = byModule('cases');
+const faqs = byModule('faq');
+const about = byModule('about');
+const insights = byModule('insights');
+const credentials = byModule('credentials');
+
+const configuredStats = (site as any).stats as { num: string; label: string }[] | undefined;
+const stats = configuredStats && configuredStats.length
+  ? configuredStats
+  : [
+      ...(site.founded ? [{ num: site.founded, label: '成立年份' }] : []),
+      { num: String(products.length), label: '业务领域' },
+      { num: String(cases.length), label: '案例类型' },
+      { num: String(entries.length), label: '内容条目' },
+    ];
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <p class="eyebrow">{site.name}</p>
+      <h1>{site.hero.title}</h1>
+      <p class="lead">{site.hero.lead}</p>
+      {site.hero.sub && <p class="lead">{site.hero.sub}</p>}
+      <div class="hero-actions">
+        <a class="btn" href={(site.hero as any).href || '/products/'}>{site.hero.cta || '了解更多'}</a>
+        <a class="btn btn-ghost" href="/contact/">联系咨询 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  {stats.length > 0 && (
+    <div class="wrap">
+      <div class="stats">
+        {stats.map((s) => (
+          <div class="stat">
+            <span class="num">{s.num}</span>
+            <span class="label">{s.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {products.length > 0 && (
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{site.sections.services.eyebrow}</p>
+          <h2>{site.sections.services.title}</h2>
+          <p>{site.sections.services.lead}</p>
+        </div>
+        <div class="grid">
+          {products.map((entry, i) => (
+            <a class="card" href={`/content/${entry.id}/`}>
+              <span class="card-index">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.summary || '暂无摘要，请在知识库补充一句话说明。'}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {about.length > 0 && (
+    <section class="section section-alt" id="about">
+      <div class="wrap grid-2">
+        <div class="section-head">
+          <p class="eyebrow">关于我们</p>
+          <h2>{about[0].data.title}</h2>
+          <p class="lead">{about[0].data.summary}</p>
+          <a class="btn btn-ghost" href={`/content/${about[0].id}/`}>了解更多 <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="feature-list">
+          {(site as any).highlights?.length
+            ? (site as any).highlights.map((h: { title: string; text: string }) => (
+                <div class="feature-item">
+                  <span class="dot" aria-hidden="true"></span>
+                  <div><h3>{h.title}</h3><p>{h.text}</p></div>
+                </div>
+              ))
+            : credentials.slice(0, 3).map((entry) => (
+                <div class="feature-item">
+                  <span class="dot" aria-hidden="true"></span>
+                  <div><h3>{entry.data.title}</h3><p>{entry.data.summary}</p></div>
+                </div>
+              ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {cases.length > 0 && (
+    <section class="section" id="cases">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{site.sections.cases.eyebrow}</p>
+          <h2>{site.sections.cases.title}</h2>
+          <p>{site.sections.cases.lead}</p>
+        </div>
+        <div class="grid">
+          {cases.map((entry) => (
+            <a class="card" href={`/content/${entry.id}/`}>
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.summary || '案情已脱敏，仅作类型说明。'}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {team.length > 0 && (
+    <section class="section section-alt" id="team">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">{site.sections.team.eyebrow}</p>
+          <h2>{site.sections.team.title}</h2>
+          <p>{site.sections.team.lead}</p>
+        </div>
+        <div class="grid">
+          {team.map((entry) => (
+            <article class="card">
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.summary}</p>
+              <a href={`/content/${entry.id}/`}>查看团队介绍 <span aria-hidden="true">→</span></a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {faqs.length > 0 && (
+    <section class="section" id="faq">
+      <div class="wrap grid-2">
+        <div class="section-head">
+          <p class="eyebrow">{site.sections.faq.eyebrow}</p>
+          <h2>{site.sections.faq.title}</h2>
+          <p>{site.sections.faq.lead}</p>
+        </div>
+        <div class="faq-list">
+          {faqs.map((entry) => (
+            <details class="faq-item">
+              <summary>{entry.data.title}</summary>
+              <p>{entry.data.summary || '详细说明请查看内容页。'}</p>
+              <a href={`/content/${entry.id}/`}>查看完整回答 <span aria-hidden="true">→</span></a>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="cta">
+    <div class="wrap">
+      <div class="cta-band">
+        <p class="eyebrow">{site.sections.cta.eyebrow}</p>
+        <h2>{site.sections.cta.title}</h2>
+        <p>{site.sections.cta.lead}</p>
+        <a class="btn" href="/contact/">{site.sections.cta.button}</a>
+      </div>
+    </div>
+  </section>
+
+  {insights.length > 0 && (
+    <section class="section section-alt" id="insights">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">新闻洞察</p>
+          <h2>最新内容</h2>
+        </div>
+        <div class="grid">
+          {insights.slice(0, 6).map((entry) => (
+            <a class="card" href={`/content/${entry.id}/`}>
+              <h3>{entry.data.title}</h3>
+              <p>{entry.data.summary}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style is:global>
+  .faq-list { display: grid; gap: 0.75rem; }
+  .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 1.2rem; }
+  .faq-item summary { cursor: pointer; padding: 1rem 0; font-weight: 600; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; flex: none; }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-item p { color: var(--muted); margin: 0 0 0.5rem; }
+  .faq-item a { font-size: 0.92rem; }
+</style>
