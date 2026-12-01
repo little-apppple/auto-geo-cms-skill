@@ -74,9 +74,10 @@ EdgeOne Makers 为部署平台，GitHub 为代码库，GEO 规则来自随技能
 ## 总流程（六个阶段）
 
 ```
-阶段 0 依赖检测与逐一授权
+阶段 0 依赖检测与逐一授权（--fix 自动装 CLI/依赖；自动补装 UI 设计技能）
    ↓
 阶段 1 行业案例检索 → 通用模块划分 → 生成站点规划 → init_site.py 脚手架
+      └─ 步骤 6 UI 设计与审核（初建即执行：htmlrev 模板 + frontend / design-taste-zh / tc-ui-ux-pro-max）
    ↓
 阶段 2 ima 建库（名称=官网名称）→ 模块文件夹 → 用户逐模块补全 → module_status.py 进度
    ↓
@@ -187,7 +188,7 @@ python scripts/init_site.py --root <site-repo> \
 把地址回填 `config.specs.feedUrl`。未上线前可先用仓库内相对路径 `geo-rules-site/feed.json`。
 订阅协议见 `references/geo-subscription.md`。
 
-### 6. 模板选型与 UI 设计审核（委托外部设计能力）
+### 6. 模板选型与 UI 设计审核（初建必做，改版复用；委托外部设计能力）
 - **模板选型**：从 **`https://htmlrev.com/free-astro-templates.html`** 免费模板库按行业筛选
   2~3 个候选（WebFetch 抓取页面），给出布局特征/依赖栈/改造成本对比，用户拍板。
   选型时可调用 `tc-ui-ux-pro-max` 检索匹配行业的设计风格与配色档案做评审依据。
@@ -197,6 +198,10 @@ python scripts/init_site.py --root <site-repo> \
   可调用 `tc-ui-ux-pro-max`（界面美学参谋，可检索 79 种风格 / 192 套配色 / 74 组字体搭配 / 119 条 UX 准则）做知识检索与规范推荐。
 - **UI 审核**：委托 `design-taste-zh` 技能走评审路径（R3 量化：散落 hex/字号档/圆角族/阴影级/字族数；
   R4 打分；R6 P0/P1/P2），改版时先评审再实现，改完复检对比前后指标。
+- **执行时机（硬性）**：初建站点时步骤 6 在 `init_site.py` 生成脚手架后、首次构建前必须完整执行，
+  UI 技能不通过不得进入首次构建；`/geo-cms redesign` 与后续改版复用同一循环。
+  三个 UI 技能（frontend / design-taste-zh / tc-ui-ux-pro-max）缺失时在阶段 0 用
+  `search_and_install_skills` 自动补装，不阻塞开发流程。
 - **红线落盘**：最终设计红线（色值/字体/圆角）写入 `config.site.uiTokens` 并随仓库提交。
 - **降级**：未安装两个技能时按 `references/ui-design-review.md` 自审清单执行并明确告知用户。
 - UI 文案新增必须走硬约束一的落库回环（登记 `text-assets.json` 的 `from`）。

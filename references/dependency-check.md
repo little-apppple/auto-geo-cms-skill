@@ -27,7 +27,7 @@
 | node/npm/git | ⚠️ 半自动 | 给出 winget/包管理器命令，用户同意后 agent 代执行 |
 | GitHub/ima/EdgeOne 连接器 | ❌ 永不自动 | 启用与 OAuth 授权必须由用户本人在加号菜单完成 |
 | ima API Key | ❌ 永不自动 | 用户本人去 ima.qq.com/agent-interface 获取并写入 ~/.config/ima/ |
-| 外部技能（frontend/design-taste 等） | ✅ agent 自动 | 用 `search_and_install_skills` 查找安装，无需逐项确认 |
+| 外部技能（frontend / design-taste-zh / tc-ui-ux-pro-max 等设计技能） | ✅ agent 自动 | 用 `search_and_install_skills` 查找安装，无需逐项确认；初建与改版前都要确保在位 |
 
 ## 脚本检测内容
 
