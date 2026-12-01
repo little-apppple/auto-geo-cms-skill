@@ -8,15 +8,16 @@ description: |
   或在线检索完成优化与验收，再部署上线并把代码提交回库。首次使用会检测环境依赖并与用户沟通补齐（可用 find-skills 查找），
   并提供默认推荐清单（Astro 模板来源、geo-cn 规则技能、内容生成技能、ima/Obsidian 知识库）、模板保护、提示词收集、构建日志与渐进引导，降低使用门槛。
   **硬约束：所有文本必须走知识库落库回环（inbox → sync_kb → content_gate 回读校验）后才能上站，禁止模型直出文本，防止数据游离无法管理。**
-  触发词：geo cms、静态官网内容管理、知识库同步官网、官网部署、SSG 内容更新、文章同步到官网、官网上线验收
-version: 1.3.0
+  触发词：geo cms、静态官网内容管理、知识库同步官网、官网部署、SSG 内容更新、文章同步到官网、官网上线验收、UI 设计、UI 审核、官网改版、换模板、redesign
+version: 1.4.0
 display_name: "GEO 友好 CMS 桥接"
 displayName: "GEO 友好 CMS 桥接"
 metadata:
-  version: 1.3.0
+  version: 1.4.0
   author: geo-cms
-  description_zh: "内容↔部署桥接：代码仓库 + 知识库合并 → 委托外部 GEO 技能/在线检索优化 → 委托部署与浏览器验收 → 回库；内容生成与 GEO 规则设定均为外部能力；所有文本强制走知识库落库回环（content_gate.py 门禁阻断游离内容）；内置默认推荐清单、模板保护、提示词收集、构建日志与渐进引导降低使用门槛"
+  description_zh: "内容↔部署桥接：代码仓库 + 知识库合并 → 委托外部 GEO 技能/在线检索优化 → 委托 UI 设计与审核（frontend / design-taste 技能，模板来自 htmlrev）→ 委托部署与浏览器验收 → 回库；内容生成与 GEO 规则设定均为外部能力；所有文本强制走知识库落库回环（content_gate.py 门禁阻断游离内容）；支持 /geo-cms 显式调用命令"
   changelog:
+    "1.4.0": "新增「UI 设计与审核」工作流：阶段一步骤 3 明确模板来源为 https://htmlrev.com/free-astro-templates.html，步骤 3.5 委托 frontend（前端实现规范）与 design-taste-zh（审美审查/Redesign）技能做 UI 设计与审核；阶段二新增可选步骤 5.6「UI 设计与审核循环」；新增 references/ui-design-review.md；新增显式调用命令 /geo-cms 及子命令（update / redesign / review / status）"
     "1.3.0": "新增硬约束「文本落库回环」：任何上站文本必须落库 inbox → sync_kb 归一化 → 回读校验 → 才允许使用，禁止模型直出文本进模板/页面；新增 scripts/content_gate.py（DRIFT/DIVERGED/BAD_SOURCE/PHANTOM/COPY_NO_SRC 五类检查，strict 阻断构建）与 .geo-cms/text-assets.json 文案资产登记；新增 references/content-roundtrip.md；阶段二新增步骤 4「回环门禁」；sync_kb 隐式扫描 `_upload` inbox"
     "1.2.1": "loop review 修复：setup.md 补默认推荐清单(§0.0)/模板选定(§3.5)/提示词收集(§3.6)/构建日志初始化，完成判定扩至 9 项；config-sample 补 site.template；README 新增降门槛章节并补全目录树；构建日志统一为末尾追加(修复读取顺序矛盾)；gitignore 注释更正保留清单"
     "1.2.0": "降低使用门槛：新增 references/defaults.md 默认推荐清单（Astro 模板来源 htmlrev、geo-cn 规则技能、内容生成技能、ima/Obsidian 知识库+目录约束）；模板保护规则（选定后非用户强制不得删改，只按模板丰富内容）；提示词收集（.geo-cms/prompts/ 构建提示词+文章提示词）；构建日志（.geo-cms/build-log.md 每次必记）；渐进引导（每步告知该补什么）"
@@ -36,6 +37,23 @@ allowed-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, Write, Edit, Agent, 
 
 **本技能是「桥」，不是「生产者」**：它负责把内容从知识库搬到官网、把官网送上部署平台、把结果
 回库；而**内容怎么写、GEO 规则怎么定**，一律交给环境里已装的外部技能或在线检索。
+
+---
+
+## 显式调用命令（Slash Commands）
+
+用户可用以下显式命令直接调用本技能（在对话中输入，agent 收到后按对应流程执行）：
+
+| 命令 | 作用 | 执行流程 |
+|------|------|----------|
+| `/geo-cms` | 默认全流程 | 未配置 → 阶段零/一；已配置 → 阶段二完整更新循环 |
+| `/geo-cms update` | 内容更新 | 阶段二步骤 1-9（导出 → 回环门禁 → GEO 优化 → 构建 → 部署 → 验收 → 回库） |
+| `/geo-cms redesign [需求描述]` | UI 改版 | 阶段二步骤 5.6「UI 设计与审核循环」（评审 → 重设计 → 审核 → 构建部署），文本仍走回环 |
+| `/geo-cms review` | 仅 UI/GEO 审查 | 运行 `scripts/geo_check.py` + 委托 design-taste 技能审查当前站点，输出 P0/P1/P2 报告，不改代码 |
+| `/geo-cms template` | 选模板/换模板 | 从 htmlrev 免费模板库选定模板（见阶段一步骤 3），记录 `config.site.template` 并解除/更新模板保护 |
+| `/geo-cms status` | 查看状态 | 读取 `config.json` + 最后一条构建日志，汇报能力映射、内容索引数、遗留事项 |
+
+命令别名：`/geo-cms 官网改版` 等同 `/geo-cms redesign`；`/geo-cms 审查` 等同 `/geo-cms review`。
 
 ---
 
@@ -119,6 +137,7 @@ og 文案、`llms.txt` 说明、Schema 文本、图片 alt、模板占位替换�
 |---------|------|----------------------------|--------------|
 | `kb-export` | 把知识库/文档库导出为 Markdown | tencent-docs / feishu / ima 连接器技能 | 用户直接把 `.md` 放到 `.geo-cms/inbox/` |
 | `geo-optimize` | 全站 GEO/SEO 优化与规则权威 | `geo-zh`（或同类 GEO 技能） | WebSearch 取规范 + `scripts/fetch_geo_specs.py` 缓存（bridge 不设定规则） |
+| `ui-design` | UI 设计与审核（选模板/改版/审美审查） | `frontend`（前端实现规范）+ `design-taste-zh`（审美审查/Redesign 量表）技能；模板来源固定为 `https://htmlrev.com/free-astro-templates.html` | 按 `references/defaults.md` 的设计红线自审（对比度/token 数/状态完备性） |
 | `deploy` | 把构建产物上线 | edgeone-pages 连接器 / 自有服务器 rsync | 无 —— 必须由用户提供部署目标 |
 | `browser-verify` | 上线后浏览器自动化验收 | `agent-browser` / `playwright` 技能 | `scripts/verify_deploy.py` 最小本地降级 |
 
@@ -267,9 +286,21 @@ og 文案、`llms.txt` 说明、Schema 文本、图片 alt、模板占位替换�
    - 读取权限：能 `clone`/`fetch`；写入权限：能 `push`（`--dry-run` 探测）。
    - 失败 → 打印可操作原因（缺 SSH key / 无写权限 / 仓库不存在），**停止并请用户修复后重试**，
      直到返回 `READ_OK + WRITE_OK` 才继续。
-3. **选定前端模板（新站必做）**：引导用户从推荐来源（htmlrev 免费 Astro 模板等）选定模板，
+3. **选定前端模板（新站必做）**：引导用户从 **`https://htmlrev.com/free-astro-templates.html`** 的免费
+   Astro 模板库中选定（用 WebFetch/WebSearch 浏览该页，按行业筛选 2~3 个候选并给出取舍建议，由用户拍板），
    写入 `config.site.template`（source/name/url/selectedAt）。**此后受模板保护规则约束**：
    非用户强制要求不得删改，只能按模板规范丰富内容。
+   - 若环境已安装 `frontend` / `design-taste-zh` 技能，选型时同步委托其审查候选模板的
+     布局、token 体系与 AI slop 指纹（见步骤 3.5）。
+3.5. **UI 设计与审核（阶段一收尾，委托 ui-design 外部能力）**：
+   - **委托对象**：`frontend` 技能（移动优先/排版/配色/无障碍/性能七条铁律）+ `design-taste-zh`
+     技能（Redesign 评审路径 R3-R6：量化指标 → 打分 → P0/P1/P2 → 构建 B4-B7）。
+   - **执行**：按所选模板 + 用户 `build-prompt.md` 中的设计要求做一版设计实现；
+     UI 文案若新增，仍必须走硬约束一的落库回环（登记 `text-assets.json` 的 `from`）。
+   - **审查通过标准**：design-taste 约束全绿（≤2 字族、单一强调色、一个圆角族、≤3 级阴影、
+     状态完备、对比度达标、无 AI slop 指纹），并将最终设计红线（色值/字体/圆角/间距）
+     记入 `config.site.uiTokens` 与构建日志。
+   - 未安装这两个技能 → 降级为按 `references/ui-design-review.md` 的清单自审并明确告知用户。
 4. **收集知识库指定**：让用户选择**一个或多个**知识库（按 defaults.md 推荐顺序：ima / Obsidian /
    tencent-docs / 飞书 / 本地 Markdown），**确认目录结构约束**（一库一根目录、一文一文件、
    frontmatter 必含 title/date、图片同级 assets/、禁 wikilinks），记录到 `config.knowledgeBases`，
@@ -345,6 +376,17 @@ og 文案、`llms.txt` 说明、Schema 文本、图片 alt、模板占位替换�
 - 覆盖步骤 5 期间新增的文案与文件改动（模板填充、llms.txt、meta、alt）。
 - 未通过 → 回到步骤 5 补齐落库/登记，禁止进入构建。
 
+### 5.6 UI 设计与审核循环（可选，触发条件：`/geo-cms redesign`、用户要求改版/美化/换模板，或构建日志遗留 UI 待办）
+- **评审在前**：先委托 `design-taste-zh` 技能走评审路径（R3 量化：统计散落 hex 颜色、字号档位、
+  圆角/阴影字面量；R4 打分；R6 输出 P0/P1/P2，每条带 file:line 与具体修法），不改代码。
+- **实现在后**：再委托 `frontend` 技能按 P0/P1 清单做定向实现（移动优先、排版有主张、
+  单一强调色、状态完备、`prefers-reduced-motion`）。
+- **复检**：改完重跑 R3 指标对比前后数据；UI 文案新增必须走硬约束一回环
+  （`--stage` 落库或登记 `text-assets.json`）。
+- **记录**：设计红线与前后指标差写入构建日志「模板变更/UI 变更」段。
+- **在线图片素材**：改版需要配图时优先使用可验证的在线图源（如 Unsplash，URL 逐一 curl 验证 200），
+  人物头像不得代表真实团队成员；alt 必须中文且描述性。
+
 ### 6. 构建 + 门禁 + 部署（委托 deploy 外部能力）
 - 运行 `site.buildCmd` 产出纯静态文件。
 - **GEO 门禁（构建后必做）**：`scripts/geo_check.py --root . --out <outputDir> --report .geo-cms/geo-report.json`
@@ -388,6 +430,7 @@ og 文案、`llms.txt` 说明、Schema 文本、图片 alt、模板占位替换�
 | references | `references/geo-optimization.md` | 如何委托 geo-optimize 能力 / 降级 | 步骤 5 |
 | references | `references/deployment.md` | 如何委托 deploy 能力 | 步骤 6 |
 | references | `references/browser-verification.md` | 如何委托 browser-verify 能力 / 降级 | 步骤 8 |
+| references | `references/ui-design-review.md` | **UI 设计与审核**：htmlrev 模板选型、委托 frontend/design-taste-zh 技能、评审量表、降级自审清单 | 阶段一 3/3.5、步骤 5.6 |
 | scripts | `scripts/verify_git.py` | **bridge 自身**：git 读取/写入权限探测 | 阶段一/九 |
 | scripts | `scripts/sync_kb.py` | **bridge 自身**：KB 导出归一化合并到 content；写 `.geo-cms/content-index.json` 持久索引 + 默认 prune 孤儿；隐式扫描 `_upload` | 步骤 3 |
 | scripts | `scripts/content_gate.py` | **bridge 自身**：文本回环门禁（DRIFT/DIVERGED/BAD_SOURCE/PHANTOM/COPY_NO_SRC）+ `--stage` 落库 + `--adopt` 纳管 | 步骤 2/3.5/5.5 |
@@ -412,7 +455,9 @@ og 文案、`llms.txt` 说明、Schema 文本、图片 alt、模板占位替换�
 | 构建非纯静态 | 退回步骤 5 修正 SSG 配置；拒绝带服务端依赖的产物上线 |
 | 部署失败 | 保留上一版线上（平台回滚 / 不覆盖远程目录），修复后重部署 |
 | 浏览器验收不通过 | 回到步骤 5/6 修复，重新部署并复验 |
-| 用户要求删改模板但非强制场景 | 按模板保护规则拒绝并解释；用户坚持 → 引导前端设计技能执行，日志记录变更点 |
+| 用户要求删改模板但非强制场景 | 按模板保护规则拒绝并解释；用户坚持 → 引导前端设计技能执行（阶段二步骤 5.6），日志记录变更点 |
+| 缺少 ui-design 能力 | 按 `references/ui-design-review.md` 降级自审清单执行，明确告知「未经专业 UI 技能把关」 |
+| 在线图片 URL 失效/404 | 弃用该图并替换可验证素材；不得上线无法加载的图片引用 |
 | 回环门禁 `DRIFT` | 文本未落库。`--adopt` 纳入 KB 或删除该文件，再跑 `sync_kb.py` |
 | 回环门禁 `DIVERGED` | 绕过 KB 改了正文。把改动搬回 inbox 源文件，重跑 `sync_kb.py` |
 | 回环门禁 `COPY_NO_SRC` | 页面/meta 文案无来源。补 `text-assets.json` 的 `from`，或先把源文章落库 |

@@ -11,6 +11,20 @@
 > **文本落库回环（硬约束，v1.3.0）**：任何要上站的文本不得直接生成写进模板/页面，必须先落库
 > 知识库（inbox）→ `sync_kb.py` 归一化 → `content_gate.py` 回读校验，通过后才允许使用。
 > 目的是让所有文本可追溯、可修改、可删除，杜绝「数据游离」。
+>
+> **UI 设计与审核（v1.4.0 新增）**：模板统一从 `https://htmlrev.com/free-astro-templates.html`
+> 选定；UI 设计与审核委托 `frontend`（实现规范）+ `design-taste-zh`（审美审查量表）技能执行。
+
+## 显式调用命令（v1.4.0 新增）
+
+| 命令 | 作用 |
+|------|------|
+| `/geo-cms` | 默认全流程（未配置先走阶段零/一，已配置走阶段二更新循环） |
+| `/geo-cms update` | 内容更新循环 |
+| `/geo-cms redesign [需求]` | UI 改版：design-taste 评审 → frontend 实现 → 复检 → 构建部署 |
+| `/geo-cms review` | 仅审查（GEO 门禁 + UI 评审报告），不改代码 |
+| `/geo-cms template` | 从 htmlrev 选模板/换模板 |
+| `/geo-cms status` | 查看配置、能力映射与构建日志遗留事项 |
 
 ## 能力边界
 
