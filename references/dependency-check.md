@@ -8,11 +8,26 @@
    ```json
    {"github":{"status":"connected"},"ima":{"status":"disabled"},"edgeone-pages":{"status":"connected"}}
    ```
-3. 运行：
+3. 运行（带 `--fix` 自动安装可自动补齐项）：
    ```bash
-   python scripts/check_deps.py --config .geo-cms/config.json --connectors - --check-feed --strict
+   python scripts/check_deps.py --config .geo-cms/config.json --connectors - --check-feed --strict --fix
    ```
+   `--fix` 自动执行：EdgeOne CLI 安装/升级（`npm install -g edgeone@latest`）、
+   站点依赖缺失时 `npm install`。结果在 `autoInstalled` 回报，失败时 `nextActions` 给手动指引。
 4. 按输出 `blockers` 与 `nextActions` 逐项处理，每处理一项立即重跑检测。
+   `node`/`npm`/`git` 缺失按报告中的 `winget`（Windows）或包管理器命令安装，
+   agent 在用户同意后代为执行后重测。
+
+## 自动安装边界（硬约束 5 的落地）
+
+| 项 | 自动安装 | 说明 |
+|----|----------|------|
+| EdgeOne CLI | ✅ `--fix` 自动 | npm 全局安装/升级，无需授权 |
+| 站点 npm 依赖 | ✅ `--fix` 自动 | package.json 存在且 node_modules 缺失时执行 |
+| node/npm/git | ⚠️ 半自动 | 给出 winget/包管理器命令，用户同意后 agent 代执行 |
+| GitHub/ima/EdgeOne 连接器 | ❌ 永不自动 | 启用与 OAuth 授权必须由用户本人在加号菜单完成 |
+| ima API Key | ❌ 永不自动 | 用户本人去 ima.qq.com/agent-interface 获取并写入 ~/.config/ima/ |
+| 外部技能（frontend/design-taste 等） | ✅ agent 自动 | 用 `search_and_install_skills` 查找安装，无需逐项确认 |
 
 ## 脚本检测内容
 

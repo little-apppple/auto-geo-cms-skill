@@ -7,15 +7,19 @@ description: |
   自动检测依赖并逐一引导授权，检索行业官网案例划分通用模块，按官网名称创建 ima 知识库与模块文件夹，
   引导用户逐模块补全信息，同步内容、订阅 GEO 规则、优化、构建、部署、验收、回库，并可引导设定定时更新任务。
   硬约束：所有上站文本必须走知识库落库回环，规则口径来自订阅源，技能不自行设定 GEO 规则。
-  触发词：geo cms、做官网、官网上线、GEO 官网、知识库同步官网、官网更新、定时更新官网
-version: 2.0.0
+  模板设计来源固定为 htmlrev 免费 Astro 模板库，UI 设计与审核委托 frontend / design-taste 技能执行；
+  依赖检测缺失项自动安装（CLI、站点 npm 依赖），仅连接器授权必须由用户本人完成。
+  支持显式调用命令 /geo-cms 及子命令 update / redesign / review / template / status。
+  触发词：geo cms、做官网、官网上线、GEO 官网、知识库同步官网、官网更新、定时更新官网、UI 设计、UI 审核、官网改版、redesign
+version: 2.3.0
 display_name: "GEO 官网全流程"
 displayName: "GEO 官网全流程"
 metadata:
-  version: 2.0.0
+  version: 2.3.0
   author: geo-cms
-  description_zh: "WorkBuddy 开箱即用官网流水线：依赖检测与逐一授权、行业案例与模块设计、ima 建库、内容落库回环、GEO 规则订阅、Astro 静态构建、EdgeOne 部署、浏览器验收、GitHub 回库、定时更新"
+  description_zh: "WorkBuddy 开箱即用官网流水线：依赖检测与自动安装（--fix）、连接器逐一授权（用户本人）、行业案例与模块设计、htmlrev 模板选型、frontend/design-taste UI 设计与审核、ima 建库、内容落库回环、GEO 规则订阅、Astro 静态构建、EdgeOne 部署、浏览器验收、GitHub 回库、定时更新；支持 /geo-cms 显式调用命令"
   changelog:
+    "2.3.0": "阶段 0 新增依赖自动安装：check_deps.py --fix 自动安装/升级 EdgeOne CLI、自动执行站点 npm install；node/npm/git 缺失给出 winget/包管理器安装指引；连接器授权仍强制用户本人完成。新增 htmlrev 模板选型（阶段 1 步骤 6）与 UI 设计审核工作流（委托 frontend / design-taste 技能，references/ui-design-review.md）。新增显式调用命令 /geo-cms 及子命令 update / redesign / review / template / status"
     "2.0.0": "升级为开箱即用全套流程：固定 WorkBuddy + ima + Astro + EdgeOne + GitHub 技术栈；新增依赖检测与逐一授权（check_deps.py）、内置 Astro starter 与 init_site.py 一键脚手架、行业案例检索与通用模块设计、按官网命名的 ima 知识库和模块文件夹、module_status.py 进度引导、GEO 规则订阅网站 geo-rules-site 与 fetch_geo_specs.py --subscribe、定时更新引导；sync_kb 与 content_gate 支持模块嵌套目录"
     "1.3.0": "新增硬约束文本落库回环与 content_gate.py 五类门禁"
     "1.2.1": "默认推荐清单、模板保护、提示词收集、构建日志与渐进引导"
@@ -87,17 +91,37 @@ EdgeOne Makers 为部署平台，GitHub 为代码库，GEO 规则来自随技能
 
 ---
 
+## 显式调用命令（Slash Commands）
+
+| 命令 | 作用 | 执行流程 |
+|------|------|----------|
+| `/geo-cms` | 默认全流程 | 阶段 0 依赖检测与自动安装 → 六阶段主线 |
+| `/geo-cms update` | 内容更新 | 阶段 3 → 5（同步 → 门禁 → 优化 → 构建 → 部署 → 验收 → 回库） |
+| `/geo-cms redesign [需求]` | UI 改版 | 阶段 1 步骤 6 的 UI 设计与审核循环（评审 → 实现 → 复检 → 构建部署），文本仍走回环 |
+| `/geo-cms review` | 仅审查 | `geo_check.py` + design-taste 评审报告，不改代码 |
+| `/geo-cms template` | 选/换模板 | 从 htmlrev 选定模板并更新模板保护记录 |
+| `/geo-cms status` | 查看状态 | config + 最后一条构建日志汇报 |
+
+命令别名：`/geo-cms 官网改版` 等同 `/geo-cms redesign`；`/geo-cms 审查` 等同 `/geo-cms review`。
+
+---
+
 ## 阶段 0：依赖检测与逐一授权
 
 1. 展示简短开场：说明本技能会检测固定技术栈依赖，能自动装的自动装，授权项需要用户本人点确认。
 2. 用 `ToolSearch` + `DeferExecuteTool` 调用 `list_installed_plugins`，取 `github`、`ima-mcp`、
    `edgeone-pages` 三项状态。把结果写成 JSON：
    `{"github":{"status":"..."},"ima":{"status":"..."},"edgeone-pages":{"status":"..."}}`
-3. 运行本地检测：
+3. 运行本地检测（先自动安装可自动补齐项）：
    ```bash
-   python scripts/check_deps.py --config .geo-cms/config.json --connectors - --strict
+   python scripts/check_deps.py --config .geo-cms/config.json --connectors - --strict --fix
    ```
-   可用 `--check-feed` 同时探测规则订阅地址。输出含 `blockers` 与 `nextActions`。
+   - `--fix` 自动安装/升级 EdgeOne CLI（`npm install -g edgeone@latest`）、
+     站点依赖缺失时自动 `npm install`（`autoInstalled` 字段回报结果，失败回落手动指引）。
+   - `node`/`npm`/`git` 缺失属系统级安装，报告给出 `winget`（Windows）或包管理器命令，
+     agent 可在用户同意后代为执行，执行后重测。
+   - 可用 `--check-feed` 同时探测规则订阅地址。输出含 `blockers`、`autoFixable`、
+     `autoInstalled` 与 `nextActions`。
 4. 按 `nextActions` **逐项**处理，每次只请用户授权一项，用 `AskUserQuestion` 给出清晰选项：
    - GitHub：启用连接器并完成 OAuth，然后提供仓库地址。
    - ima：启用连接器，打开 https://ima.qq.com/agent-interface 获取 Client ID/API Key，
@@ -162,6 +186,19 @@ python scripts/init_site.py --root <site-repo> \
 规则站点是纯静态目录 `geo-rules-site/`。用 EdgeOne 直接部署该目录得到公网 `feed.json` 地址，
 把地址回填 `config.specs.feedUrl`。未上线前可先用仓库内相对路径 `geo-rules-site/feed.json`。
 订阅协议见 `references/geo-subscription.md`。
+
+### 6. 模板选型与 UI 设计审核（委托外部设计能力）
+- **模板选型**：从 **`https://htmlrev.com/free-astro-templates.html`** 免费模板库按行业筛选
+  2~3 个候选（WebFetch 抓取页面），给出布局特征/依赖栈/改造成本对比，用户拍板。
+  选定模板作为 `init_site.py` 之外的视觉参考或替换基准；内置 starter 仍受模板保护规则约束。
+- **UI 设计**：委托 `frontend` 技能按七条铁律实现（移动优先、排版有主张、色彩 70-20-10、
+  交互反馈、无障碍、性能预算、每页一个记忆点）。
+- **UI 审核**：委托 `design-taste-zh` 技能走评审路径（R3 量化：散落 hex/字号档/圆角族/阴影级/字族数；
+  R4 打分；R6 P0/P1/P2），改版时先评审再实现，改完复检对比前后指标。
+- **红线落盘**：最终设计红线（色值/字体/圆角）写入 `config.site.uiTokens` 并随仓库提交。
+- **降级**：未安装两个技能时按 `references/ui-design-review.md` 自审清单执行并明确告知用户。
+- UI 文案新增必须走硬约束一的落库回环（登记 `text-assets.json` 的 `from`）。
+- 在线图片素材 URL 逐一验证 200 后才写入代码；人物头像不得代表真实团队成员。
 
 ---
 
@@ -277,7 +314,8 @@ python scripts/init_site.py --root <site-repo> \
 | 类型 | 文件 | 用途 | 加载时机 |
 |------|------|------|----------|
 | references | `references/overview.md` | v2 完整方案、阶段与产物总览 | 首次使用 |
-| references | `references/dependency-check.md` | 依赖检测、逐一授权话术与判定 | 阶段 0 |
+| references | `references/dependency-check.md` | 依赖检测、--fix 自动安装、逐一授权话术与判定 | 阶段 0 |
+| references | `references/ui-design-review.md` | htmlrev 模板选型、frontend/design-taste 委托、评审量表、降级自审清单 | 阶段 1 步骤 6、/geo-cms redesign |
 | references | `references/industry-cases.md` | 行业案例检索、通用模块划分、site-plan 模板 | 阶段 1 |
 | references | `references/ima-workflow.md` | ima 建库、模块文件夹、逐模块收集与验收 | 阶段 2 |
 | references | `references/geo-subscription.md` | 规则订阅协议、站点部署、同步与版本回溯 | 阶段 1/3 |
@@ -292,7 +330,7 @@ python scripts/init_site.py --root <site-repo> \
 | references | `references/geo-optimization.md` | 按订阅规则做优化的操作指南 | 阶段 3 |
 | references | `references/deployment.md` | EdgeOne 部署流程与回滚 | 阶段 4 |
 | references | `references/browser-verification.md` | 上线验收清单与降级 | 阶段 4 |
-| scripts | `scripts/check_deps.py` | 依赖探测，输出 blockers 与 nextActions | 阶段 0 |
+| scripts | `scripts/check_deps.py` | 依赖探测 + `--fix` 自动安装（EdgeOne CLI、站点 npm 依赖） | 阶段 0 |
 | scripts | `scripts/init_site.py` | 一键脚手架：Astro + .geo-cms + 模块 inbox + 配置 | 阶段 1 |
 | scripts | `scripts/module_status.py` | 模块完成度与 nextModule | 阶段 2 |
 | scripts | `scripts/verify_git.py` | GitHub 读写权限探测 | 阶段 0/5 |
@@ -315,7 +353,9 @@ python scripts/init_site.py --root <site-repo> \
 | 连接器未启用 | 用 AskUserQuestion 一次只请用户启用一项，重跑 check_deps.py 确认 |
 | ima 凭证缺失 | 引导去 ima.qq.com/agent-interface 获取并写入 ~/.config/ima/，禁止把密钥写进仓库 |
 | GitHub 只读无写权限 | 循环 verify_git.py，请用户申请写权限，禁止强推 |
-| EdgeOne CLI 版本过低 | `npm install -g edgeone@latest`，确认 ≥ 1.2.30 |
+| EdgeOne CLI 版本过低 | `npm install -g edgeone@latest`（check_deps --fix 自动执行），确认 ≥ 1.2.30 |
+| 站点 node_modules 缺失 | check_deps --fix 自动 npm install；失败回落手动指引 |
+| node/npm/git 系统缺失 | 按 nextActions 的 winget/包管理器命令安装（用户确认后 agent 可代执行），重测 |
 | EdgeOne 登录串站 | 引导用其他账号登录或退出全部腾讯云控制台后重登 |
 | ima 无原生文件夹 | 用「模块名/标题」前缀 + 本地同构 inbox 目录，不阻塞流程 |
 | 模块仍为空 | module_status.py 指出 nextModule，逐项引导；上线空模块需在日志写明 |

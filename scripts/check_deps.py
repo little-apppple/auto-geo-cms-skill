@@ -78,6 +78,9 @@ def main():
     ap.add_argument("--connectors", help="JSON file with connector states; use - for stdin")
     ap.add_argument("--check-feed", action="store_true", help="probe the GEO rules feed URL")
     ap.add_argument("--strict", action="store_true", help="exit 1 when blockers exist")
+    ap.add_argument("--fix", action="store_true",
+                    help="attempt safe auto-install for fixable items (edgeone CLI, site npm deps); "
+                         "connector authorization and system packages always stay user actions")
     args = ap.parse_args()
 
     connectors = {}
@@ -117,6 +120,7 @@ def main():
     creds = ima_credentials()
     blockers = []
     actions = []
+    auto_fixable = []
     if not conn_report["github"]["ready"]:
         blockers.append("github-connector")
         actions.append("在 WorkBuddy 左下角加号中启用 GitHub 连接器并完成授权，随后重新检测")
@@ -132,21 +136,64 @@ def main():
     for name in ("node", "npm", "git"):
         if not tools[name]["ok"]:
             blockers.append(name + "-missing")
-            actions.append("安装 " + name + " 后重新检测")
+            if os.name == "nt":
+                actions.append("运行 winget install --id Git.Git / OpenJS.NodeJS.LTS 安装 " + name + "（需用户在终端确认），或手动安装后重新检测")
+            else:
+                actions.append("用系统包管理器安装 " + name + " 后重新检测")
     if not tools["edgeone-cli"]["ok"]:
-        actions.append("运行 npm install -g edgeone@latest 安装部署 CLI（v1.2.30 及以上）")
+        auto_fixable.append("edgeone-cli-install")
+        actions.append("自动安装：npm install -g edgeone@latest（可用 --fix 自动执行）")
     else:
         import re as _re
         match = _re.search(r"(\d+)\.(\d+)\.(\d+)", tools["edgeone-cli"]["version"])
         if match and tuple(int(x) for x in match.groups()) < (1, 2, 30):
-            blockers.append("edgeone-cli-outdated")
-            actions.append("当前 EdgeOne CLI 版本低于 1.2.30，运行 npm install -g edgeone@latest 升级")
+            auto_fixable.append("edgeone-cli-upgrade")
+            actions.append("自动升级：npm install -g edgeone@latest（当前低于 1.2.30，可用 --fix 自动执行）")
 
     caps = config.get("capabilities") or {}
     missing_caps = [k for k in ("kb-export", "geo-optimize", "deploy", "browser-verify") if not caps.get(k)]
     if config and missing_caps:
         blockers.append("capabilities-unresolved")
         actions.append("补齐 config.capabilities 中的 " + ", ".join(missing_caps))
+
+    # site-local npm dependencies: auto-installable with --fix
+    site_root = config_path.parent.parent if config_path.name == "config.json" and config_path.parent.name == ".geo-cms" else Path(".")
+    site_pkg = site_root / "package.json"
+    site_node_modules = site_root / "node_modules"
+    site_deps_ready = not site_pkg.exists() or site_node_modules.exists()
+    if not site_deps_ready:
+        auto_fixable.append("site-npm-install")
+        actions.append("自动安装站点依赖：" + str(site_root / "node_modules") + "（npm install，可用 --fix 自动执行）")
+
+    auto_installed = []
+    if args.fix and auto_fixable:
+        if "edgeone-cli-install" in auto_fixable or "edgeone-cli-upgrade" in auto_fixable:
+            try:
+                subprocess.run([resolved_name("npm"), "install", "-g", "edgeone@latest"],
+                               capture_output=True, text=True, timeout=600, shell=(os.name == "nt"))
+                edgeone = which("edgeone")
+                tools["edgeone-cli"] = {"ok": bool(edgeone),
+                                        "version": version([resolved_name("edgeone"), "-v"]) if edgeone else "missing"}
+                if tools["edgeone-cli"]["ok"]:
+                    auto_installed.append("edgeone-cli")
+                    blockers = [b for b in blockers if not b.startswith("edgeone-cli")]
+                    actions = [a for a in actions if "edgeone@latest" not in a]
+                else:
+                    actions.append("edgeone CLI 自动安装失败，请手动运行 npm install -g edgeone@latest")
+            except Exception as exc:
+                actions.append("edgeone CLI 自动安装失败（" + type(exc).__name__ + "），请手动运行 npm install -g edgeone@latest")
+        if "site-npm-install" in auto_fixable:
+            try:
+                subprocess.run([resolved_name("npm"), "install"], cwd=str(site_root),
+                               capture_output=True, text=True, timeout=900, shell=(os.name == "nt"))
+                if site_node_modules.exists():
+                    auto_installed.append("site-npm-install")
+                    blockers = [b for b in blockers if b != "site-npm-install"]
+                    actions = [a for a in actions if "npm install，可用 --fix" not in a]
+                else:
+                    actions.append("站点依赖自动安装失败，请手动在 " + str(site_root) + " 运行 npm install")
+            except Exception as exc:
+                actions.append("站点依赖自动安装失败（" + type(exc).__name__ + "），请手动运行 npm install")
 
     feed_report = {"configured": False}
     feed_url = (config.get("specs") or {}).get("feedUrl") or ""
@@ -182,6 +229,9 @@ def main():
         "ima": creds,
         "rulesFeed": feed_report,
         "configCapabilities": caps,
+        "siteDepsReady": site_deps_ready,
+        "autoFixable": auto_fixable,
+        "autoInstalled": auto_installed,
         "blockers": blockers,
         "nextActions": actions,
         "ready": not blockers,
