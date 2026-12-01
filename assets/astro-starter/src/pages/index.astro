@@ -30,14 +30,28 @@ const stats = configuredStats && configuredStats.length
 <Base>
   <section class="hero">
     <div class="wrap hero-inner">
-      <p class="eyebrow">{site.name}</p>
-      <h1>{site.hero.title}</h1>
-      <p class="lead">{site.hero.lead}</p>
-      {site.hero.sub && <p class="lead">{site.hero.sub}</p>}
-      <div class="hero-actions">
-        <a class="btn" href={(site.hero as any).href || '/products/'}>{site.hero.cta || '了解更多'}</a>
-        <a class="btn btn-ghost" href="/contact/">联系咨询 <span aria-hidden="true">→</span></a>
+      <div class="hero-copy">
+        <p class="eyebrow">{site.name}</p>
+        <h1>{site.hero.title}</h1>
+        <p class="lead">{site.hero.lead}</p>
+        {site.hero.sub && <p class="lead">{site.hero.sub}</p>}
+        <div class="hero-actions">
+          <a class="btn" href={(site.hero as any).href || '/products/'}>{site.hero.cta || '了解更多'}</a>
+          <a class="btn btn-ghost" href="/contact/">联系咨询 <span aria-hidden="true">→</span></a>
+        </div>
       </div>
+      {stats.length > 0 && (
+        <aside class="hero-visual" aria-label="机构概览">
+          <span class="viz-label">{site.name} · 概览</span>
+          <div class="viz-main">{stats[0].num}</div>
+          <p class="viz-caption">{stats[0].label}</p>
+          <div class="viz-grid">
+            {stats.slice(1, 5).map((s) => (
+              <div><b>{s.num}</b><span>{s.label}</span></div>
+            ))}
+          </div>
+        </aside>
+      )}
     </div>
   </section>
 
@@ -197,12 +211,14 @@ const stats = configuredStats && configuredStats.length
 </Base>
 
 <style is:global>
-  .faq-list { display: grid; gap: 0.75rem; }
-  .faq-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 0 1.2rem; }
-  .faq-item summary { cursor: pointer; padding: 1rem 0; font-weight: 600; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+  .hero-copy { min-width: 0; }
+  .faq-list { display: grid; gap: 0.9rem; }
+  .faq-item { background: #fdfcf9; border: 1px solid var(--theme-line); border-radius: var(--theme-shape-radius); padding: 0 1.4rem; transition: border-color var(--theme-transition), box-shadow var(--theme-transition); }
+  .faq-item[open] { border-color: var(--theme-primary); box-shadow: var(--theme-shadow); }
+  .faq-item summary { cursor: pointer; padding: 1.15rem 0; font-weight: 600; font-family: var(--theme-font-serif); font-size: 1.1rem; color: var(--theme-on-bg); list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
   .faq-item summary::-webkit-details-marker { display: none; }
-  .faq-item summary::after { content: "+"; color: var(--accent); font-size: 1.4rem; line-height: 1; flex: none; }
+  .faq-item summary::after { content: "+"; color: var(--theme-primary); font-size: 1.5rem; line-height: 1; flex: none; font-family: var(--theme-font-sans); }
   .faq-item[open] summary::after { content: "−"; }
-  .faq-item p { color: var(--muted); margin: 0 0 0.5rem; }
-  .faq-item a { font-size: 0.92rem; }
+  .faq-item p { color: var(--theme-muted); margin: 0 0 0.6rem; }
+  .faq-item a { font-size: 0.92rem; padding-bottom: 1.1rem; display: inline-block; }
 </style>

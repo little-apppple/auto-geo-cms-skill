@@ -32,16 +32,28 @@ assets/astro-starter/
 `slug`、`module`、`summary` 等字段。Astro `glob` loader 从 `./content` 读取全部 Markdown，
 详情页路由为 `/content/<module>/<slug>/`。
 
-## 设计规范（v2.1 专业企业官网版）
+## 设计规范（v2.2 Odyssey 风格主题系统）
 
-设计语言参考优秀律所与企业官网模板（衬线权威感、编号服务、数据信任条、案例布局、团队网格、FAQ 手风琴、清晰转化区），用固定技术栈与设计红线重新表达，不引入深色商业模板或外部 UI 依赖。全部 CSS 随 starter 提供，构建后提取为独立样式文件。
+设计语言参考 htmlrev 收录的 Odyssey Theme（主题变量层、组件化 section、衬线大标题、双栏 Hero、克制 hover）与 Legal Staff（律所行业区块），用固定技术栈与设计红线重新表达，不引入外部 UI 依赖、Tailwind 或深色主题。全部 CSS 随 starter 提供，构建后提取为独立样式文件。
+
+### 主题变量层
+
+`Base.astro` 的 `:root` 定义 `--theme-*` 令牌，换肤只改令牌不动组件：
+
+- 颜色：`--theme-primary`、`--theme-primary-hover`、`--theme-on-primary`、`--theme-bg`、`--theme-on-bg`、`--theme-surface-1`、`--theme-on-surface-1`、`--theme-surface-2`、`--theme-on-surface-2`、`--theme-ink-soft`、`--theme-muted`、`--theme-line`。
+- 形状与动效：`--theme-shape-radius`（clamp 大圆角）、`--theme-button-radius`、`--theme-transition`、`--theme-shadow`。
+- 布局与字体：`--section-margin`、`--container-max-width`、`--theme-font-serif`、`--theme-font-sans`。
+- 语义别名（`--bg`、`--card`、`--accent` 等）映射到 `--theme-*`，section 样式与旧模板保持兼容。
+
+换主题示例：把 `--theme-primary` 从深青绿换为另一个品牌色，加深/浅两个衍生值即可，卡片、按钮、Hero 数据卡、CTA、页脚自动同步。
 
 - 暖白底 `#F7F5F2`，交替区 `#EFECE6`，正文深墨 `#23222A`，单一强调色深青绿 `#0F766E`。
-- 标题用衬线字体栈（Georgia / Songti SC），正文用系统无衬线字体栈。
+- 双栏 Hero：左文案右「品牌数据卡」（用 `site.json` 的 `stats` 真实数据渲染，不引入虚构图片）；窄屏（900px）回落为单栏。
+- 标题用衬线字体栈（Georgia / Songti SC），正文用系统无衬线字体栈；标题 `letter-spacing: -0.01em` 提升大字号质感。
 - 固定浅色主题，不做暗色自适应；sticky 半透明头部 + 移动端折叠导航。
 - 不使用纯黑 `#000000` 与纯白 `#FFFFFF`，卡片用暖白 `#FDFCF9`。
-- 正文对比度满足 WCAG AA（实测正文 14.47:1、强调 5.03:1、次要文字 6.83:1）。
-- 响应式断点 820px，支持 `prefers-reduced-motion`，链接与按钮有键盘焦点样式。
+- 正文对比度满足 WCAG AA（实测正文 14.47:1、强调 5.03:1、浅底文字 7.14:1、CTA 文字 5.03:1）。
+- 响应式断点 900px / 820px，支持 `prefers-reduced-motion`，`:focus-visible` 键盘焦点样式，卡片 hover 位移。
 - 文案避免破折号，使用冒号、顿号或括号。
 
 ## 首页区块与数据槽位
